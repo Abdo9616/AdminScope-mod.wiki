@@ -4,7 +4,7 @@ AdminScope Mod Wiki (Fabric/Forge)
 The **AdminScope Mod** is a server-side moderation tool that lets authorized staff spectate a player using the target player's POV, then instantly return to their exact position and gamemode. It is built for survival servers and avoids freecam abuse by enforcing a configurable distance limit.
 
 ## Project overview:
-AdminScope provides admin-side spectating tools, config-driven access control, and optional inventory inspection for Forge builds (Currently). The feature set is centered around:
+AdminScope provides admin-side spectating, config-driven access control, and optional inventory inspection for Forge builds (Currently). The feature set is centered around:
 
 - `/spectate <player>` Spectate a player
 - `/spectate stop` Stop spectating
@@ -47,8 +47,35 @@ Compatibility
 -------------
 
 *   Jail Logic mod: If Jail Mod is installed, jailed players cannot use `/spectate`.
-*   LuckPerms: If LuckPerms is installed, players with for example the `adminscope.invsee.view` permission node can use `/invsee` to view inventories. (Forge only for now)
+*   LuckPerms: If LuckPerms is installed, players with for example the `adminscope.invsee.view` permission node can use `/invsee` to view inventories. See [Permissions and access control](#permissions-and-access-control). (Forge only for now)
 *   Traveler's Backpack: If installed, players can view the contents of a player's backpack through `/invsee`. (Forge only for now)
+
+<a id="permissions-and-access-control"></a>
+
+Permissions and access control
+------------------------------
+
+Important: access is checked in more than one place, and the behavior is intentionally conservative.
+
+*   Spectate access is granted to OPs and players whose tag matches an entry in `admin_roles`.
+*   On Forge, the mod also supports the underlying Forge Permission API, so a permission manager such as LuckPerms can grant `adminscope.spectate` as well as the invsee permission nodes.
+*   `admin_roles` accepts either a comma-separated string such as `"op,admin,mod"` or a JSON array such as `["op", "admin", "mod"]`.
+*   Removing `"op"` from `admin_roles` does not remove OP access; operators are always allowed to use the commands.
+*   The role values are checked against the player's tags, not their username; `"op"` is treated specially and only passes if the player is actually an operator.
+*   Players who match the configured admin roles also receive the same invsee access checks that OPs receive, so they can inspect inventories and use the extra submenu actions allowed by the mod.
+*   Forge default OP fallback levels are: `adminscope.spectate` = level 2, `adminscope.invsee.view` = level 2, `adminscope.invsee.edit` = level 3, `adminscope.invsee.enderchest` = level 2, `adminscope.invsee.backpack` = level 2.
+
+### Permission nodes
+
+The mod exposes the following permission nodes: (Forge only for now)
+
+- `adminscope.spectate` — allows a player to use `/spectate <player>` and related spectate actions.
+- `adminscope.invsee.view` — allows a player to open `/invsee` and view another player's inventory.
+- `adminscope.invsee.edit` — allows a player to make edits while viewing an inventory, such as interacting with editable inventory screens or inventory modification actions.
+- `adminscope.invsee.enderchest` — allows a player to open a target's ender chest through a supported invsee menu flow.
+- `adminscope.invsee.backpack` — allows a player to open a target's Traveler's Backpack through the invsee integration when Traveler's Backpack is installed.
+
+These permission nodes are available under the Forge permission API and can be granted by permission managers such as LuckPerms. If a permission manager is not in use, OP status and matching `admin_roles` remain the fallback access checks.
 
 Download
 --------
@@ -90,7 +117,7 @@ Commands:
 ### 5. `/invsee`
 
 *   **Description**: If used as is during a spectate session, allows viewing the target player's inventory. (Forge only for now)
-    **Who can use it** : Server operators, players with a role/tag listed in `admin_roles` or players with atleast `adminscope.invsee.view` permission node via LuckPerms. (Forge only for now)
+*   **Who can use it** : Server operators, players with a role/tag listed in `admin_roles` or players with atleast `adminscope.invsee.view` permission node via LuckPerms. (Forge only for now)
 
 ### 6. `/invsee <player>`
 *   **Description**: Allows viewing the specified player's inventory. (Forge only for now)
@@ -98,7 +125,7 @@ Commands:
 
 ### 7. `/invsee reload`
 *   **Description**: Reloads the configuration without restarting the server. (Forge only for now)
-*   **Who can use it** : Server operators, players with a role/tag listed in `admin_roles` or players with atleast `adminscope.invsee.reload` permission node via LuckPerms. (Forge only for now)
+*   **Who can use it** : Server operators, players with a role/tag listed in `admin_roles` or players with atleast `adminscope.invsee.view` permission node via LuckPerms. (Forge only for now)
 *   **Note**: Does the same thing as `/spectate reload`
 
 Spectate Rules
@@ -126,10 +153,10 @@ Available config values include:
 
 - `admin_roles` Roles/tags that grant /spectate access. You can use either `"op,admin,mod"` or `["op", "admin", "mod"]`.
 - `spectate_cooldown` Cooldown in seconds between spectate sessions. Set to 0 to disable.
-- `prevent_combat_spectate` If true, prevents spectating while in combat or near hostile
-- `combat_check_radius`  Radius in blocks to check for hosti
-- `save_spectate_positions`  If true, saves spectate state to disk for crash recovery
-- `freecam_distance_limit`  Max distance (in blocks) from the target player while in freecam. Use `0` to disable.
+- `prevent_combat_spectate` If true, prevents spectating while in combat or near hostile mobs.
+- `combat_check_radius` Radius in blocks to check for hostile mobs when the combat guard is enabled.
+- `save_spectate_positions` If true, saves spectate state to disk for crash recovery.
+- `freecam_distance_limit` Max distance (in blocks) from the target player while in freecam. Use `0` to disable.
 
 <details>
 <summary>Example: </summary>
@@ -155,6 +182,7 @@ Available config values include: (Forge only for now)
 - `allowSelfView` If true, allows players to view their own inventory.
 - `logStaffActions` If true, logs staff actions to the server log. Default is true.
 - `menuButtons` allows you to configure which buttons are available in the inventory viewing menu. Format:
+- Reloading the config closes open invsee menus and refreshes the command tree when the feature is enabled or disabled.
 ```json
 {
       "id": "xp",

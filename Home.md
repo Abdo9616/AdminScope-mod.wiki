@@ -101,6 +101,18 @@ Commands:
 *   **Who can use it** : Server operators, players with a role/tag listed in `admin_roles` or players with atleast `adminscope.invsee.reload` permission node via LuckPerms. (Forge only for now)
 *   **Note**: Does the same thing as `/spectate reload`
 
+Spectate Rules
+--------------
+
+While spectating, the following rules apply:
+
+*   You can only use the target player's POV (no mob POV).
+*   Freecam distance is limited by `freecam_distance_limit`.
+*   If you push the limit repeatedly, you are snapped back to the target POV.
+*   If the target leaves the server, spectating ends automatically.
+*   If you lose permission to use spectating, your session ends and your saved state is restored.
+*   A player already in a spectate session cannot be selected as a target.
+*   If someone you are spectating starts a spectate session, your session ends before theirs starts.
 
 ## Default Configuration
 
